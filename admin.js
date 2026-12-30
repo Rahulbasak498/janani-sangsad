@@ -34,6 +34,83 @@ async function uploadToCloudinary(file, onProgress) {
   });
 }
 
+// Prokerala 2027 Ujjain Panchang tithi times, converted from IST to Bangladesh time (+30 minutes).
+const PANCHANG_2027_SCHEDULE = [
+  {
+    id: 'panjika-2027-mahalaya',
+    data: {
+      day: 'মহালয়া',
+      date: '২৯ সেপ্টেম্বর ২০২৭, বুধবার',
+      title: 'মহালয়া — অমাবস্যা তিথি',
+      items: [
+        'সকাল ১১:২৫টা — অমাবস্যা তিথি শুরু (২৯ সেপ্টেম্বর)',
+        'সকাল ৮:৩৬টা — অমাবস্যা তিথি শেষ (৩০ সেপ্টেম্বর)'
+      ]
+    }
+  },
+  {
+    id: 'panjika-2027-shashthi',
+    data: {
+      day: 'মহাষষ্ঠী',
+      date: '৫ অক্টোবর ২০২৭, মঙ্গলবার',
+      title: 'ষষ্ঠী তিথি ও বোধন',
+      items: [
+        'ভোর ২:০৬টা — ষষ্ঠী তিথি শুরু (৫ অক্টোবর)',
+        'ভোর ৩:০২টা — ষষ্ঠী তিথি শেষ (৬ অক্টোবর)'
+      ]
+    }
+  },
+  {
+    id: 'panjika-2027-saptami',
+    data: {
+      day: 'মহাসপ্তমী',
+      date: '৬ অক্টোবর ২০২৭, বুধবার',
+      title: 'সপ্তমী তিথি',
+      items: [
+        'ভোর ৩:০২টা — সপ্তমী তিথি শুরু (৬ অক্টোবর)',
+        'ভোর ৪:৪৩টা — সপ্তমী তিথি শেষ (৭ অক্টোবর)'
+      ]
+    }
+  },
+  {
+    id: 'panjika-2027-ashtami',
+    data: {
+      day: 'মহাষ্টমী',
+      date: '৭ অক্টোবর ২০২৭, বৃহস্পতিবার',
+      title: 'অষ্টমী তিথি ও সন্ধিপূজা',
+      items: [
+        'ভোর ৪:৪৩টা — অষ্টমী তিথি শুরু (৭ অক্টোবর)',
+        'সকাল ৬:৫৭টা — অষ্টমী তিথি শেষ (৮ অক্টোবর)',
+        'সকাল ৬:৩৪–৭:২২টা — সন্ধিপূজা মুহূর্ত (৮ অক্টোবর)'
+      ]
+    }
+  },
+  {
+    id: 'panjika-2027-navami',
+    data: {
+      day: 'মহানবমী',
+      date: '৮ অক্টোবর ২০২৭, শুক্রবার',
+      title: 'নবমী তিথি',
+      items: [
+        'সকাল ৬:৫৭টা — নবমী তিথি শুরু (৮ অক্টোবর)',
+        'সকাল ৯:৩২টা — নবমী তিথি শেষ (৯ অক্টোবর)'
+      ]
+    }
+  },
+  {
+    id: 'panjika-2027-dashami',
+    data: {
+      day: 'বিজয়া দশমী',
+      date: '৯ অক্টোবর ২০২৭, শনিবার',
+      title: 'দশমী তিথি',
+      items: [
+        'সকাল ৯:৩২টা — দশমী তিথি শুরু (৯ অক্টোবর)',
+        'দুপুর ১২:১০টা — দশমী তিথি শেষ (১০ অক্টোবর)'
+      ]
+    }
+  }
+];
+
 const SCHEMAS = {
   notices: {
     label: 'নোটিশ',
@@ -50,11 +127,11 @@ const SCHEMAS = {
   schedule: {
     label: 'সময়সূচি',
     fields: [
-      { key: 'day',   label: 'দিনের নাম (যেমন: ষষ্ঠী)', type: 'text', required: true },
-      { key: 'date',  label: 'তারিখ', type: 'text' },
+      { key: 'day',   label: 'দিনের নাম (যেমন: মহাষষ্ঠী)', type: 'text', required: true },
+      { key: 'date',  label: 'তারিখ (যেমন: ৫ অক্টোবর ২০২৭)', type: 'text', placeholder: '৫ অক্টোবর ২০২৭' },
       { key: 'title', label: 'শিরোনাম', type: 'text' },
       { key: 'items', label: 'সময়সূচি (প্রতি লাইনে একটি বিষয়)', type: 'textarea', isList: true,
-        placeholder: 'ভোর ৬:০০টা — কালপরম্ভ\nসকাল ৯:০০টা — পূজা ও পুষ্পাঞ্জলি' },
+        placeholder: 'যাচাই করা সময় — অনুষ্ঠানের নাম\nপ্রতি লাইনে একটি পূজা বা অনুষ্ঠান' },
       { key: 'order', label: 'ক্রম', type: 'number', default: 0 }
     ],
     card: s => ({ thumb: '🗓️', title: `${s.day || ''} — ${s.title || ''}`, sub: s.date })
@@ -103,6 +180,7 @@ const SCHEMAS = {
     fields: [
       { key: 'caption', label: 'ক্যাপশন', type: 'text' },
       { key: 'year', label: 'সাল', type: 'number', placeholder: '2026', required: true },
+      { key: 'mediaType', label: 'মাধ্যম', type: 'select', options: [['image', 'ছবি'], ['video', 'ভিডিও']], default: 'image' },
       { key: 'occasion', label: 'অনুষ্ঠান', type: 'select', required: true, options: [
         ['মহালয়া', 'মহালয়া'], ['মহাষষ্ঠী', 'মহাষষ্ঠী'], ['মহাসপ্তমী', 'মহাসপ্তমী'],
         ['মহাষ্টমী', 'মহাষ্টমী'], ['মহানবমী', 'মহানবমী'], ['বিজয়া দশমী', 'বিজয়া দশমী'],
@@ -110,9 +188,10 @@ const SCHEMAS = {
       ] },
       { key: 'imageUrl', label: 'ছবির URL (upload না করলে)', type: 'text' },
       { key: 'imageFile', label: 'সরাসরি ছবি upload (ঐচ্ছিক)', type: 'file', accept: 'image/*', targetKey: 'imageUrl' },
+      { key: 'videoUrl', label: 'ভিডিও URL (MP4 বা WebM)', type: 'text', placeholder: 'https://…/puja-video.mp4' },
       { key: 'order', label: 'ক্রম', type: 'number', default: 0 }
     ],
-    card: g => ({ thumb: g.imageUrl ? { img: g.imageUrl } : '🖼️', title: g.caption, sub: g.imageUrl })
+    card: g => ({ thumb: g.mediaType === 'video' ? '▶️' : (g.imageUrl ? { img: g.imageUrl } : '🖼️'), title: g.caption, sub: g.mediaType === 'video' ? (g.videoUrl || 'ভিডিও') : g.imageUrl })
   },
   affiliates: {
     label: 'অঙ্গসংগঠন',
@@ -143,11 +222,12 @@ const SCHEMAS = {
       { key: 'name', label: 'নাম', type: 'text', required: true },
       { key: 'loc',  label: 'এলাকা বা শহর', type: 'text' },
       { key: 'msg',  label: 'বার্তা', type: 'textarea', required: true },
+      { key: 'approved', label: 'প্রকাশের অবস্থা', type: 'select', options: [['false', 'অনুমোদনের অপেক্ষায়'], ['true', 'অনুমোদিত ও প্রকাশিত']], default: 'false' },
     ],
     card: w => ({
       thumb: '💬',
       title: (w.name || '') + (w.loc ? ' — ' + w.loc : ''),
-      sub: w.msg || ''
+      sub: `${w.approved === true ? '✓ প্রকাশিত · ' : '◷ অনুমোদনের অপেক্ষায় · '}${w.msg || ''}`
     })
   },
   settings: {
@@ -322,15 +402,6 @@ const DEFAULT_PAGE_HEADINGS = {
   eyebrow_contact: 'যোগাযোগ করুন', title_contact: 'যোগাযোগ',
   sub_contact: 'যেকোনো প্রশ্ন বা সহযোগিতার জন্য আমাদের সঙ্গে যোগাযোগ করুন।',
 };
-
-const WEBSITE_PUJA_SCHEDULE = [
-    { day: '০১', date: '১৬ অক্টোবর ২০২৬, শুক্রবার · ২৮ আশ্বিন', title: 'মহাষষ্ঠী — কালপরম্ভ ও বোধন', items: ['ভোর ৬:০০টা — কালপরম্ভ', 'সকাল ৯:০০টা — পূজা ও পুষ্পাঞ্জলি', 'সন্ধ্যা ৬:০০টা — বোধন, আমন্ত্রণ ও অধিবাস; সন্ধ্যা আরতি', 'ষষ্ঠী তিথি ২৮ আশ্বিন; শেষ ১৭ অক্টোবর সকাল ৬:২৪-এ'] },
-    { day: '০২', date: '১৭ অক্টোবর ২০২৬, শনিবার · ২৯ আশ্বিন', title: 'মহাসপ্তমী — তিথির প্রথম দিন', items: ['সকাল ৬:২৪টা — সপ্তমী তিথি শুরু', 'নবপত্রিকা স্নান ও সপ্তমী বিহিত পূজা ১৮ অক্টোবর অনুষ্ঠিত হবে'] },
-    { day: '০৩', date: '১৮ অক্টোবর ২০২৬, রবিবার · ৩০ আশ্বিন', title: 'মহাসপ্তমী — নবপত্রিকা ও পূজা', items: ['ভোর ৬:০০টা — নবপত্রিকা স্নান ও স্থাপন', 'সকাল ৯:০০টা — সপ্তমী বিহিত পূজা ও পুষ্পাঞ্জলি', 'দুপুর ১২:০০টা — ভোগ আরতি', 'সকাল ৮:৫৭টা — সপ্তমী তিথি শেষ'] },
-    { day: '০৪', date: '১৯ অক্টোবর ২০২৬, সোমবার · ১ কার্তিক', title: 'মহাষ্টমী — কুমারী পূজা ও সন্ধিপূজা', items: ['সকাল ৯:০০টা — কুমারী পূজা ও পুষ্পাঞ্জলি', 'সকাল ১০:৫৮টা–১১:৪৬টা — সন্ধিপূজা', 'রাত ৮:০০টা — সাংস্কৃতিক সন্ধ্যা', 'অষ্টমী তিথি ১ কার্তিক; শেষ সকাল ১১:২২-এ, সন্ধিপূজা তিথি-সন্ধিক্ষণে'] },
-    { day: '০৫', date: '২০ অক্টোবর ২০২৬, মঙ্গলবার · ২ কার্তিক', title: 'মহানবমী — হোম ও মহাভোগ', items: ['সকাল ৯:০০টা — নবমী পূজা ও হোম', 'দুপুর ১:০০টা — মহাভোগ', 'রাত ৯:০০টা — ধুনুচি নাচ', 'নবমী তিথি ২ কার্তিক; শেষ দুপুর ১:২০-এ'] },
-    { day: '০৬', date: '২১ অক্টোবর ২০২৬, বুধবার · ৩ কার্তিক', title: 'বিজয়া দশমী — দর্পণ বিসর্জন ও প্রতিমা বিসর্জন', items: ['সকাল ৯:০০টা — দশমী পূজা ও দর্পণ বিসর্জন', 'দুপুর ১২:০০টা — সিঁদুর খেলা', 'বিকেল ৪:০০টা — প্রতিমা বিসর্জন', 'দশমী তিথি ৩ কার্তিক; শেষ দুপুর ২:৪২-এ'] }
-  ];
 
 let currentEdit = null; // { type, id } or null for "new"
 let draggedGalleryId = null;
@@ -521,7 +592,6 @@ authPersistenceReady
       document.getElementById('app').style.display = 'flex';
       loadAdminProfile(user);
       Object.keys(SCHEMAS).forEach(attachListListener);
-      seedWebsitePujaSchedule();
       seedDefaultSettings();
       seedDefaultAbout();
       seedDefaultPageHeadings();
@@ -618,6 +688,47 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   closeProfileMenu();
   auth.signOut();
 });
+document.getElementById('add2027PanchangSchedule').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const status = document.getElementById('scheduleImportStatus');
+  const user = auth.currentUser;
+  if (!dashboardLoginAuthorized || !user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+    status.textContent = 'পঞ্জিকা সূচি যোগ করতে অ্যাডমিন হিসেবে লগইন করুন।';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = '২০২৭ পঞ্জিকা সূচি যোগ হচ্ছে…';
+  try {
+    const snapshot = await collRef('schedule').get();
+    const has2027Schedule = snapshot.docs.some(doc =>
+      /2027|২০২৭/.test(String(doc.data().date || '')) || doc.id.startsWith('panjika-2027-')
+    );
+    if (has2027Schedule) {
+      status.textContent = '২০২৭ সালের সময়সূচি আগে থেকেই আছে; কোনো তথ্য বদলানো হয়নি।';
+      return;
+    }
+
+    const nextOrder = snapshot.docs.reduce(
+      (max, doc) => Math.max(max, Number(doc.data().order) || 0),
+      0
+    ) + 1;
+    const batch = db.batch();
+    PANCHANG_2027_SCHEDULE.forEach((entry, index) => {
+      batch.set(db.collection('schedule').doc(entry.id), {
+        ...entry.data,
+        order: nextOrder + index
+      });
+    });
+    await batch.commit();
+    status.textContent = '২০২৭ পঞ্জিকার ৬টি দিন Admin-এ সংরক্ষিত হয়েছে এবং ওয়েবসাইটে দেখানো হচ্ছে।';
+  } catch (error) {
+    console.error('Could not import 2027 Panchang schedule:', error);
+    status.textContent = 'পঞ্জিকা সূচি যোগ করা যায়নি। সংযোগ ও Firestore Rules পরীক্ষা করে আবার চেষ্টা করুন।';
+  } finally {
+    button.disabled = false;
+  }
+});
 // NOTE: ticker and gallery used to auto-reseed their sample content
 // whenever the collection was empty. That meant deleting everything
 // from the admin panel didn't actually stay deleted — the defaults
@@ -655,38 +766,6 @@ async function seedDefaultPageHeadings() {
   }
 }
 
-
-
-async function seedWebsitePujaSchedule() {
-  try {
-    const migrationRef = db.collection('migrationFlags').doc('puja-schedule-2026-v1');
-    const migration = await migrationRef.get();
-    if (migration.exists) return;
-
-    const collection = db.collection('schedule');
-    const snapshot = await collection.get();
-    if (!snapshot.empty) {
-      // Never replace or delete schedule data an admin has already entered.
-      await migrationRef.set({
-        completed: true,
-        skippedBecauseScheduleExists: true,
-        completedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      return;
-    }
-    const batch = db.batch();
-
-    WEBSITE_PUJA_SCHEDULE.forEach((entry, index) => {
-      const docId = `website-puja-2026-${String(index + 1).padStart(2, '0')}`;
-      batch.set(collection.doc(docId), { ...entry, order: index + 1 });
-    });
-
-    batch.set(migrationRef, { completed: true, completedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    await batch.commit();
-  } catch (error) {
-    console.warn('Website puja schedule migration skipped:', error);
-  }
-}
 
 
 // ---------------- TABS ----------------
@@ -850,6 +929,13 @@ function renderList(type, docs, revealEffect = null) {
   const wrap = document.getElementById('list-' + type);
 
   updateDashboardCount(type, docs.length);
+  if (type === 'schedule') {
+    const importButton = document.getElementById('add2027PanchangSchedule');
+    const has2027Schedule = docs.some(doc =>
+      /2027|২০২৭/.test(String(doc.data().date || '')) || doc.id.startsWith('panjika-2027-')
+    );
+    if (importButton) importButton.hidden = has2027Schedule;
+  }
 
   const visibleDocs = docs;
   wrap.innerHTML = '';
@@ -961,7 +1047,7 @@ function openForm(type, id) {
   const loadingRecord = Boolean(id || schema.singleton);
   if (loadingRecord) {
     formEl.classList.add('is-loading');
-    formEl.innerHTML = '<div class="form-loading" role="status"><span></span><i></i><i></i><i></i><small>তথ্য লোড হচ্ছে…</small></div>';
+    formEl.innerHTML = '<div class="form-loading" role="status"><img src="image/Puja%20Logo.png" alt=""><i></i><i></i><i></i><small>তথ্য লোড হচ্ছে…</small></div>';
   }
 
   const buildFields = (data) => {
@@ -1143,10 +1229,12 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
       operation.estimateFrom(86);
     }
 
-    if (type === 'gallery' && !payload.imageUrl) {
-      errBox.textContent = 'একটি ছবির URL অথবা upload করা ছবি দিন।';
+    const hasGalleryMedia = type !== 'gallery'
+      || (payload.mediaType === 'video' ? /^https?:\/\//i.test(String(payload.videoUrl || '').trim()) : Boolean(payload.imageUrl));
+    if (type === 'gallery' && !hasGalleryMedia) {
+      errBox.textContent = payload.mediaType === 'video' ? 'একটি বৈধ ভিডিও URL দিন।' : 'একটি ছবির URL অথবা upload করা ছবি দিন।';
       errBox.style.display = 'block';
-      await operation.fail('একটি ছবির URL অথবা upload করা ছবি দিন।');
+      await operation.fail(errBox.textContent);
       setFormBusy(form, false);
       return;
     }
@@ -1158,7 +1246,6 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
     payload[schema.filter.field] = schema.filter.value;
   }
   if (type === 'wishes' && !id) {
-    payload.approved = true;
     payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
   }
   if (type === 'schedule' && (!id || payload.order <= 0)) {

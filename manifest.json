@@ -7,8 +7,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFF9EF",
-  "theme_color": "#650E18",
+  "background_color": "#FFF7E8",
+  "theme_color": "#45121B",
   "icons": [
     {
       "src": "image/maa-durga.png",

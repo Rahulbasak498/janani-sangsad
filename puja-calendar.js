@@ -21,12 +21,12 @@
    দেয় না, তাই client-side JS দিয়ে ওদের ডেটা টেনে আনা টেকনিক্যালি
    সম্ভব না (ব্যাকএন্ড প্রক্সি ছাড়া)। তাদের অফিসিয়াল embeddable
    iframe উইজেট ("আজকের বাংলা তারিখ") হিরো সেকশনে বসানো আছে।
-   পূজার প্রকৃত তারিখের জন্য Drik Panchang ও Wikipedia থেকে
-   যাচাই করা এই নিচের তালিকাটা ব্যবহার করা হচ্ছে।
+   ২০২৭ সালের তারিখগুলো উৎসবভিত্তিক পঞ্জিকা পাতার সঙ্গে মিলিয়ে
+   যোগ করা হয়েছে। তারিখ নিয়ে উৎসে অমিল থাকলে তিথি ও মুহূর্তের
+   তথ্য দেখানো আলাদা উৎসব-পৃষ্ঠাকে অগ্রাধিকার দেওয়া হয়েছে।
 
-   ⚠️ রক্ষণাবেক্ষণ নোট: তালিকাটা মহালয়া ২০২৬ থেকে সরস্বতী
-   পূজা ২০২৭ পর্যন্ত। এই চক্র শেষ হয়ে গেলে (সরস্বতী পূজা ২০২৭
-   পার হলে) নিচের অ্যারেতে পরের বছরের তারিখ যোগ করে দিতে হবে।
+   ⚠️ রক্ষণাবেক্ষণ নোট: নতুন বছরের নির্ভরযোগ্য তারিখ পাওয়া গেলে
+   নিচের তালিকায় যোগ করতে হবে।
 ========================================================= */
 
 (function () {
@@ -44,11 +44,18 @@
     { id: 'kali',        name: 'কালী পূজা',      emoji: '🪔', date: '2026-11-08T00:00:00+06:00' },
     { id: 'bhaiphonta',  name: 'ভাইফোঁটা',       emoji: '🎗️', date: '2026-11-11T00:00:00+06:00' },
     { id: 'jagaddhatri', name: 'জগদ্ধাত্রী পূজা', emoji: '🌺', date: '2026-11-18T00:00:00+06:00' },
-    { id: 'saraswati',   name: 'সরস্বতী পূজা',    emoji: '📚', date: '2027-02-11T00:00:00+06:00' }
+    { id: 'saraswati',   name: 'সরস্বতী পূজা',    emoji: '📚', date: '2027-02-11T00:00:00+06:00' },
+    { id: 'mahalaya-2027', name: 'মহালয়া',        emoji: '🪔', date: '2027-09-29T00:00:00+06:00' },
+    { id: 'shashthi-2027', name: 'মহাষষ্ঠী',       emoji: '🛕', date: '2027-10-05T00:00:00+06:00' },
+    { id: 'saptami-2027',  name: 'মহাসপ্তমী',      emoji: '🛕', date: '2027-10-06T00:00:00+06:00' },
+    { id: 'ashtami-2027',  name: 'মহাষ্টমী',       emoji: '🙏', date: '2027-10-07T00:00:00+06:00' },
+    { id: 'nabami-2027',   name: 'মহানবমী',        emoji: '🔥', date: '2027-10-08T00:00:00+06:00' },
+    { id: 'dashami-2027',  name: 'বিজয়া দশমী',     emoji: '🚩', date: '2027-10-09T00:00:00+06:00' }
   ];
 
   var BN_DIGIT = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   var BN_MONTH = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  var lastUpcomingRenderDate = '';
 
   function toBn(input) {
     return String(input).replace(/[0-9]/g, function (d) { return BN_DIGIT[+d]; });
@@ -75,6 +82,52 @@
     return toBn(parts.day) + ' ' + BN_MONTH[parseInt(parts.month, 10) - 1] + ' ' + toBn(parts.year);
   }
 
+  function createPujaEventCard(event) {
+    var card = document.createElement('article');
+    card.className = 'upcoming-event-card';
+
+    var icon = document.createElement('span');
+    icon.className = 'upcoming-event-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = event.emoji;
+
+    var name = document.createElement('h3');
+    name.textContent = event.name;
+
+    var date = document.createElement('time');
+    date.className = 'upcoming-event-date';
+    date.dateTime = event.date.slice(0, 10);
+    date.textContent = formatBnDate(event.date);
+
+    card.append(icon, name, date);
+    return card;
+  }
+
+  function renderPujaEventList(wrap, events, emptyMessage) {
+    wrap.replaceChildren();
+    if (!events.length) {
+      var emptyNote = document.createElement('p');
+      emptyNote.className = 'empty-note';
+      emptyNote.textContent = emptyMessage;
+      wrap.appendChild(emptyNote);
+      return;
+    }
+
+    events.forEach(function (event) {
+      wrap.appendChild(createPujaEventCard(event));
+    });
+  }
+
+  function renderUpcomingEvents(todayKey) {
+    var wrap = document.getElementById('upcomingPujaEvents');
+    if (!wrap) return;
+
+    var events = PUJA_CALENDAR.filter(function (event) {
+      return (event.endDate || event.date.slice(0, 10)) >= todayKey;
+    });
+    renderPujaEventList(wrap, events, 'পরবর্তী পূজার তারিখ শিগগিরই জানানো হবে।');
+  }
+
   function render() {
     var liveTextEl = document.getElementById('livePujaText');
     var liveIconEl = document.getElementById('livePujaIcon');
@@ -91,6 +144,11 @@
       return event.date.slice(0, 10) > todayKey;
     });
     var isPujaToday = todayEvents.length > 0;
+
+    if (lastUpcomingRenderDate !== todayKey) {
+      renderUpcomingEvents(todayKey);
+      lastUpcomingRenderDate = todayKey;
+    }
 
     if (liveTextEl) {
       if (isPujaToday) {

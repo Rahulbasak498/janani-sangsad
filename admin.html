@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Panel — জননী সংসদ</title>
+<link rel="icon" type="image/png" href="image/Puja%20Logo.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 
 <!-- ===================== LOGIN ===================== -->
 <div class="login-wrap" id="loginWrap">
   <div class="login-story" aria-hidden="true">
-    <div class="login-brand"><span class="login-brand-mark">ॐ</span><span>জননী সংসদ<small>শারদীয় দুর্গোৎসব</small></span></div>
+    <div class="login-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ<small>শারদীয় দুর্গোৎসব</small></span></div>
     <div class="login-story-copy">
       <h2>উৎসবের আয়োজন<br>এক জায়গায়</h2>
     </div>
@@ -24,7 +25,7 @@
     <span class="login-story-foot">ঐতিহ্যের বন্ধনে একসাথে</span>
   </div>
   <div class="login-box">
-    <div class="login-mobile-brand"><span class="login-brand-mark">ॐ</span><span>জননী সংসদ</span></div>
+    <div class="login-mobile-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ</span></div>
     <span class="login-form-kicker" id="loginKicker">স্বাগতম</span>
     <h1 id="loginTitle">অ্যাডমিন লগইন</h1>
     <p class="sub" id="loginSubtitle">আপনার অ্যাকাউন্টে প্রবেশ করতে তথ্য দিন</p>
@@ -47,7 +48,7 @@
 
       <button class="btn btn-primary login-submit" id="loginSubmit" type="submit">
         <span class="login-submit-label">লগইন করুন</span>
-        <span class="login-spinner" aria-hidden="true"></span>
+        <span class="login-spinner" aria-hidden="true"><img src="image/Puja%20Logo.png" alt=""></span>
       </button>
     </form>
     <section id="forgotPasswordView" class="forgot-password-view" hidden aria-labelledby="forgotPasswordTitle">
@@ -75,7 +76,7 @@
 
   <div class="sidebar">
     <div class="sidebar-brand">
-      <span class="sidebar-brand-mark" aria-hidden="true">ॐ</span>
+      <span class="sidebar-brand-mark" aria-hidden="true"><img src="image/Puja%20Logo.png" alt=""></span>
       <span class="sidebar-brand-copy">জননী সংসদ<small>অ্যাডমিন ড্যাশবোর্ড</small></span>
     </div>
 
@@ -171,6 +172,10 @@
         <h2>সময়সূচি</h2>
         <button class="btn btn-gold btn-sm" onclick="openForm('schedule')">+ নতুন দিন যোগ করুন</button>
       </div>
+      <div class="schedule-import-tools">
+        <button class="btn btn-gold btn-sm" id="add2027PanchangSchedule" type="button">২০২৭ পঞ্জিকা সূচি যোগ করুন</button>
+      </div>
+      <p class="schedule-import-status" id="scheduleImportStatus" role="status" aria-live="polite"></p>
       <div id="list-schedule"></div>
     </div>
 
@@ -356,7 +361,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="admin.js?v=23"></script>
+<script src="admin.js?v=26"></script>
 
 </body>
 </html>

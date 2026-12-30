@@ -2,27 +2,26 @@ const navigationMarkup = `
   <nav class="nav scrolled" id="nav">
     <div class="container">
       <a class="brand" href="index.html" aria-label="জননী সংসদ হোম পেজ">
-        <div class="brand-mark">🕉️</div>
+        <div class="brand-mark"><img src="image/Puja%20Logo.png" alt=""></div>
         <div class="brand-name"><span id="navBrandName">জননী সংসদ</span><small><span id="navTagline">প্রতিষ্ঠা ১৯৭৪</span></small></div>
       </a>
       <button class="nav-burger" id="navBurger" aria-label="মেনু খুলুন" aria-controls="navLinks" aria-expanded="false" type="button"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navLinks">
-        <a href="about.html">আমাদের সম্পর্কে</a>
-        <a href="schedule.html">সময়সূচি</a>
-        <a href="events.html">অনুষ্ঠান</a>
-        <a href="gallery.html">গ্যালারি</a>
+        <a href="index.html" data-i18n="home">হোম</a>
+        <a href="about.html" data-i18n="about">আমাদের সম্পর্কে</a>
+        <a href="schedule.html" data-i18n="schedule">পূজার সময়সূচি</a>
+        <a href="events.html" data-i18n="events">অনুষ্ঠান</a>
+        <a href="gallery.html" data-i18n="gallery">গ্যালারি</a>
         <div class="nav-dropdown">
-          <button class="nav-dropdown-btn" type="button" aria-expanded="false">সদস্য <span class="caret">▾</span></button>
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" data-i18n="committee">কমিটি <span class="caret">▾</span></button>
           <div class="nav-dropdown-menu">
             <a href="members.html">কার্যকরী সদস্যবৃন্দ</a>
             <a href="advisors.html">উপদেষ্টা</a>
             <a href="general-members.html">সাধারণ সদস্যবৃন্দ</a>
+            <a href="affiliates.html" data-i18n="affiliates">অঙ্গসংগঠন</a>
           </div>
         </div>
-        <a href="affiliates.html">অঙ্গসংগঠন</a>
-        <a href="donation.html">অনুদান</a>
-        <a href="notice.html">নোটিশ</a>
-        <a href="contact.html">যোগাযোগ</a>
+        <a href="notice.html" data-i18n="notice">নোটিশ</a>
         <a class="nav-login-link" href="admin.html">লগইন</a>
       </div>
     </div>
@@ -48,6 +47,11 @@ async function loadSectionPage() {
       .filter(Boolean);
     if (!sections.length) throw new Error('Section unavailable');
     target.replaceChildren(...sections.map(section => document.importNode(section, true)));
+    if (window.location.hash) {
+      let anchorId = '';
+      try { anchorId = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { anchorId = window.location.hash.slice(1); }
+      requestAnimationFrame(() => document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
     const pageHeading = target.querySelector('.section-title');
     if (pageHeading && pageHeading.tagName !== 'H1') {
       const heading = document.createElement('h1');
@@ -79,15 +83,31 @@ async function loadSectionPage() {
     scrollTop.setAttribute('aria-label', 'উপরে যান');
     scrollTop.textContent = '↑';
     document.body.appendChild(scrollTop);
-
-    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-    await loadScript('firebase-config.js');
-    await loadScript('render.js?v=5');
-    await loadScript('script.js');
+    window.dispatchEvent(new Event('sectionPageLoaded'));
   } catch (error) {
     target.innerHTML = '<section><div class="container"><h2 class="section-title">এই পেজটি লোড করা যায়নি</h2><p class="section-sub">অনুগ্রহ করে আবার চেষ্টা করুন।</p></div></section>';
     console.error('Section page failed to load:', error);
+    return;
+  }
+
+  try {
+    await loadScript('script.js');
+    await loadScript('render.js?v=5');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    await loadScript('firebase-config.js');
+  } catch (error) {
+    console.error('Live section data failed to load:', error);
+    const message = 'লাইভ ডেটা লোড হয়নি, static content দেখানো হচ্ছে।';
+    if (typeof setDataStatus === 'function') {
+      setDataStatus(message, true);
+    } else {
+      const status = document.getElementById('dataStatus');
+      if (status) {
+        status.textContent = message;
+        status.classList.add('visible');
+      }
+    }
   }
 }
 

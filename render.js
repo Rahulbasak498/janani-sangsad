@@ -235,6 +235,7 @@ function applySiteSettings(settings) {
   const emailOk = isRealValue(settings.contactEmail);
   if (emailOk) setText('contactEmail', settings.contactEmail);
   setHidden('cardEmail', !emailOk);
+  setHidden('contactFormCard', !emailOk);
 
 
   // ---- page title / meta (SEO) ----
@@ -286,7 +287,7 @@ function renderSchedule(docs) {
   });
 
   if (entries.length === 0) {
-    wrap.innerHTML = '<div class="empty-note">সময়সূচি এখনো যোগ করা হয়নি।</div>';
+    wrap.innerHTML = '<div class="empty-note">২০২৭ সালের পূজা ও অনুষ্ঠানের সময়সূচি এখনো অ্যাডমিন প্যানেলে যোগ করা হয়নি।</div>';
     return;
   }
 
@@ -461,7 +462,22 @@ function renderGallery(docs) {
     item.className = `m-item m${(index % 7) + 2}`;
 
 
-    if (g.imageUrl) {
+    const videoUrl = String(g.videoUrl || '').trim();
+    const isVideo = g.mediaType === 'video' && isSafeUrl(videoUrl);
+
+    if (isVideo) {
+
+      const poster = isSafeUrl(g.imageUrl) ? ` poster="${escapeAttr(g.imageUrl)}"` : '';
+      item.classList.add('m-item-video');
+      item.innerHTML = `
+        <video controls playsinline preload="none"${poster} aria-label="${escapeAttr(g.caption || 'Puja video')}">
+          <source src="${escapeAttr(videoUrl)}">
+          Your browser does not support embedded video.
+        </video>
+        ${g.caption ? `<span class="gallery-video-caption">${escapeHtml(g.caption)}</span>` : ''}
+      `;
+
+    } else if (g.imageUrl) {
 
       item.innerHTML = `
         <img
@@ -736,13 +752,23 @@ function showLoadError(containerId) {
 
 // Safety net, independent of Firebase: if nothing arrived after 12s
 // (SDK blocked, very slow network) turn the placeholders into a retry note.
-setTimeout(() => LOADING_CONTAINERS.forEach(showLoadError), 12000);
+setTimeout(() => {
+  if (typeof db === 'undefined') {
+    setDataStatus('লাইভ ডেটা লোড হয়নি, static content দেখানো হচ্ছে।', true);
+  }
+  LOADING_CONTAINERS.forEach(showLoadError);
+}, 12000);
 
 // =========================================================
 // LOAD FIREBASE DATA
 // =========================================================
 
 async function loadPublicData() {
+  if (typeof db === 'undefined') {
+    window.addEventListener('firebaseReady', loadPublicData, { once: true });
+    return;
+  }
+
   const hasTarget = id => document.getElementById(id) !== null;
 
   // ---------- SITE SETTINGS ----------

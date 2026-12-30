@@ -1,14 +1,14 @@
-const CACHE_NAME = 'janani-sangsad-v45';
+const CACHE_NAME = 'janani-sangsad-v64';
 const APP_SHELL = [
   './index.html',
-  './style.css',
+  './style.css?v=19',
   './script.js',
+  './site-ui.js',
   './page-transition.js',
   './puja-calendar.js',
   './render.js',
   './firebase-config.js',
   './manifest.json',
-  './image/maa-durga.png',
   './image/Puja%20Logo.png',
 ];
 

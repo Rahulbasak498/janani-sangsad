@@ -50,4 +50,31 @@
     layer.style.opacity = '';
     document.body.classList.remove('page-leaving');
   });
+
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        sectionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+    const observeSection = node => {
+      if (!(node instanceof Element)) return;
+      if (node.matches('section')) {
+        node.classList.add('scroll-reveal');
+        sectionObserver.observe(node);
+      }
+      node.querySelectorAll('section').forEach(section => {
+        section.classList.add('scroll-reveal');
+        sectionObserver.observe(section);
+      });
+    };
+
+    document.querySelectorAll('section').forEach(observeSection);
+    new MutationObserver(records => {
+      records.forEach(record => record.addedNodes.forEach(observeSection));
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 })();

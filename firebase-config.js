@@ -25,3 +25,5 @@ const CLOUDINARY_CONFIG = {
   uploadPreset: "janani_upload"
 };
 
+window.dispatchEvent(new Event('firebaseReady'));
+

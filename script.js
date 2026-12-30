@@ -33,8 +33,8 @@ if (burger && navLinks) {
     burger.setAttribute('aria-label', isOpen ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন');
   });
 
-  navLinks.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => closeMobileNav());
+  navLinks.querySelectorAll('a, #languageToggle, #themeToggle').forEach(control => {
+    control.addEventListener('click', () => closeMobileNav());
   });
 
   document.addEventListener('click', event => {
@@ -366,74 +366,7 @@ class FlowerShower {
 const globalFlowerShower = new FlowerShower('flowerShowerCanvas');
 window._flowerShower = globalFlowerShower;
 
-// ---------- 4. ADD TO GOOGLE CALENDAR & APPLE CALENDAR ----------
-function addPujaToCalendar(dayName, dateStr, title, desc) {
-  const dateMap = {
-    'মহাষষ্ঠী': { start: '20261016T000000Z', end: '20261016T120000Z' },
-    'মহাসপ্তমী — তিথির প্রথম দিন': { start: '20261017T002400Z', end: '20261018T025700Z' },
-    'মহাসপ্তমী': { start: '20261018T000000Z', end: '20261018T060000Z' },
-    'মহাষ্টমী': { start: '20261019T030000Z', end: '20261019T140000Z' },
-    'মহানবমী': { start: '20261020T030000Z', end: '20261020T150000Z' },
-    'বিজয়া দশমী': { start: '20261021T030000Z', end: '20261021T100000Z' }
-  };
-
-  const dateKey = Object.keys(dateMap).find(name => dayName.includes(name));
-  const times = dateMap[dateKey] || { start: '20261016T000000Z', end: '20261021T100000Z' };
-  const eventTitle = encodeURIComponent(`জননী সংসদ শারদোৎসব — ${dayName} (${title || 'পূজা ও আরতি'})`);
-  const eventDesc = encodeURIComponent(`${desc || 'জননী সংসদ শারদীয় দুর্গোৎসব আয়োজন।'}\nওয়েবসাইট: ${window.location.origin}`);
-  const eventLoc = encodeURIComponent('জননী সংসদ, ঢাকা, বাংলাদেশ');
-
-  const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${eventTitle}&dates=${times.start}/${times.end}&details=${eventDesc}&location=${eventLoc}`;
-  window.open(gcalUrl, '_blank');
-}
-window.addPujaToCalendar = addPujaToCalendar;
-
-// Default Puja Timeline Population if Firebase is empty/slow
-function initScheduleCalendarButtons() {
-  const timelineEl = document.getElementById('timeline');
-  if (!timelineEl) return;
-
-  const defaultSchedule = [
-    { day: '০১', date: '১৬ অক্টোবর ২০২৬, শুক্রবার · ২৮ আশ্বিন', title: 'মহাষষ্ঠী — কালপরম্ভ ও বোধন', items: ['ভোর ৬:০০টা — কালপরম্ভ', 'সকাল ৯:০০টা — পূজা ও পুষ্পাঞ্জলি', 'সন্ধ্যা ৬:০০টা — বোধন, আমন্ত্রণ ও অধিবাস; সন্ধ্যা আরতি', 'ষষ্ঠী তিথি ২৮ আশ্বিন; শেষ ১৭ অক্টোবর সকাল ৬:২৪-এ'] },
-    { day: '০২', date: '১৭ অক্টোবর ২০২৬, শনিবার · ২৯ আশ্বিন', title: 'মহাসপ্তমী — তিথির প্রথম দিন', items: ['সকাল ৬:২৪টা — সপ্তমী তিথি শুরু', 'নবপত্রিকা স্নান ও সপ্তমী বিহিত পূজা ১৮ অক্টোবর অনুষ্ঠিত হবে'] },
-    { day: '০৩', date: '১৮ অক্টোবর ২০২৬, রবিবার · ৩০ আশ্বিন', title: 'মহাসপ্তমী — নবপত্রিকা ও পূজা', items: ['ভোর ৬:০০টা — নবপত্রিকা স্নান ও স্থাপন', 'সকাল ৯:০০টা — সপ্তমী বিহিত পূজা ও পুষ্পাঞ্জলি', 'দুপুর ১২:০০টা — ভোগ আরতি', 'সকাল ৮:৫৭টা — সপ্তমী তিথি শেষ'] },
-    { day: '০৪', date: '১৯ অক্টোবর ২০২৬, সোমবার · ১ কার্তিক', title: 'মহাষ্টমী — কুমারী পূজা ও সন্ধিপূজা', items: ['সকাল ৯:০০টা — কুমারী পূজা ও পুষ্পাঞ্জলি', 'সকাল ১০:৫৮টা–১১:৪৬টা — সন্ধিপূজা', 'রাত ৮:০০টা — সাংস্কৃতিক সন্ধ্যা', 'অষ্টমী তিথি ১ কার্তিক; শেষ সকাল ১১:২২-এ, সন্ধিপূজা তিথি-সন্ধিক্ষণে'] },
-    { day: '০৫', date: '২০ অক্টোবর ২০২৬, মঙ্গলবার · ২ কার্তিক', title: 'মহানবমী — হোম ও মহাভোগ', items: ['সকাল ৯:০০টা — নবমী পূজা ও হোম', 'দুপুর ১:০০টা — মহাভোগ', 'রাত ৯:০০টা — ধুনুচি নাচ', 'নবমী তিথি ২ কার্তিক; শেষ দুপুর ১:২০-এ'] },
-    { day: '০৬', date: '২১ অক্টোবর ২০২৬, বুধবার · ৩ কার্তিক', title: 'বিজয়া দশমী — দর্পণ বিসর্জন ও প্রতিমা বিসর্জন', items: ['সকাল ৯:০০টা — দশমী পূজা ও দর্পণ বিসর্জন', 'দুপুর ১২:০০টা — সিঁদুর খেলা', 'বিকেল ৪:০০টা — প্রতিমা বিসর্জন', 'দশমী তিথি ৩ কার্তিক; শেষ দুপুর ২:৪২-এ'] }
-  ];
-
-  setTimeout(() => {
-    if (timelineEl.querySelector('.empty-note')) {
-      timelineEl.innerHTML = '';
-      defaultSchedule.forEach(s => {
-        const card = document.createElement('div');
-        card.className = 'tl-card';
-        const scheduleItems = s.items.map(item => {
-          const separator = item.indexOf(' — ');
-          const timeLabel = separator > -1 ? item.slice(0, separator) : '';
-          if (!/^(ভোর|সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত)/.test(timeLabel)) {
-            return `<li class="tl-note-item">${item}</li>`;
-          }
-          const eventClass = timeLabel.includes('১১:৪৬টা') ? ' tl-event-item-wide' : '';
-          return `<li class="tl-event-item${eventClass}"><span class="tl-event-time">${timeLabel}</span><span>${item.slice(separator + 3)}</span></li>`;
-        }).join('');
-        card.innerHTML = `
-          <div class="tl-day">${s.day}</div>
-          <div class="tl-date">${s.date}</div>
-          <h3>${s.title}</h3>
-          <ul>${scheduleItems}</ul>
-          <button type="button" class="btn-cal-add" onclick="addPujaToCalendar('${s.title}', '${s.date}', '${s.title}', '${s.items.join(', ')}')">
-            <span>🗓️ ক্যালেন্ডারে রিমাইন্ডার</span>
-          </button>
-        `;
-        timelineEl.appendChild(card);
-      });
-    }
-  }, 1200);
-}
-initScheduleCalendarButtons();
-
-// ---------- 5. FESTIVE GREETINGS SHARE MODAL ----------
+// ---------- 4. FESTIVE GREETINGS SHARE MODAL ----------
 function initGreetingModal() {
   const modal = document.getElementById('greetingModal');
   const openBtn = document.getElementById('btnShareGreeting');
@@ -492,7 +425,7 @@ function initGreetingModal() {
 }
 initGreetingModal();
 
-// ---------- 6. SOUVENIR (SMARANIKA) MODAL ----------
+// ---------- 5. SOUVENIR (SMARANIKA) MODAL ----------
 function initSouvenirModal() {
   const modal = document.getElementById('souvenirModal');
   const openBtn = document.getElementById('btnOpenSouvenirModal');
@@ -519,7 +452,7 @@ function initSouvenirModal() {
 }
 initSouvenirModal();
 
-// ---------- 7. DEVOTEES WISHES WALL (ভক্তদের শুভকামনা বোর্ড) ----------
+// ---------- 6. DEVOTEES WISHES WALL (ভক্তদের শুভকামনা বোর্ড) ----------
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str || '';
@@ -605,7 +538,7 @@ function initWishesWall() {
     list.forEach(w => feed.appendChild(renderWishItem(w)));
   }
 
-  // ---- Submit: publish the wish immediately ----
+  // Visitor wishes stay pending until a committee member approves them.
   form.addEventListener('submit', async e => {
     e.preventDefault();
 
@@ -647,12 +580,15 @@ function initWishesWall() {
     try {
       await db.collection('wishes').add({
         name, loc, msg,
-        approved: true,
+        approved: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch (err) {}
       form.reset();
-      showSuccess();
+      if (statusEl) {
+        statusEl.className = 'wish-status ok wish-success';
+        statusEl.textContent = 'ধন্যবাদ! কমিটির অনুমোদনের পর আপনার শুভেচ্ছা বোর্ডে দেখা যাবে।';
+      }
       try { if (typeof playTempleBell === 'function') playTempleBell(); } catch (effectErr) {
         console.warn('Wish success sound failed:', effectErr);
       }
@@ -680,27 +616,73 @@ function initWishesWall() {
     }
   });
 
-  // ---- Feed: all submitted wishes are public immediately ----
-  try {
-    if (typeof db === 'undefined') throw new Error('db missing');
-    db.collection('wishes').orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
-      const wishes = snap.docs
-        .map(doc => doc.data())
-        .sort((a, b) => {
-          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
-          return tb - ta;
-        })
-        .slice(0, 20)
-        .map(d => ({ name: d.name || '', loc: d.loc || '', msg: d.msg || '', time: timeAgo(d.createdAt) }));
-      if (wishSubmitInProgress) deferredWishes = wishes;
-      else renderAllWishes(wishes);
-    }, err => {
-      console.warn('Wishes listener failed:', err);
+  // Only approved wishes are visible to visitors; admins can still review all.
+  const subscribeToWishes = () => {
+    if (typeof db === 'undefined') {
       feed.innerHTML = '<div class="empty-note is-error">বার্তাগুলো এই মুহূর্তে লোড করা যাচ্ছে না।</div>';
-    });
-  } catch (err) {
-    feed.innerHTML = '<div class="empty-note is-error">বার্তাগুলো এই মুহূর্তে লোড করা যাচ্ছে না।</div>';
+      return;
+    }
+
+    try {
+      db.collection('wishes').where('approved', '==', true).orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
+        const wishes = snap.docs
+          .map(doc => doc.data())
+          .sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          })
+          .slice(0, 20)
+          .map(d => ({ name: d.name || '', loc: d.loc || '', msg: d.msg || '', time: timeAgo(d.createdAt) }));
+        if (wishSubmitInProgress) deferredWishes = wishes;
+        else renderAllWishes(wishes);
+      }, err => {
+        console.warn('Wishes listener failed:', err);
+        feed.innerHTML = '<div class="empty-note is-error">বার্তাগুলো এই মুহূর্তে লোড করা যাচ্ছে না।</div>';
+      });
+    } catch (err) {
+      console.warn('Wishes listener setup failed:', err);
+      feed.innerHTML = '<div class="empty-note is-error">বার্তাগুলো এই মুহূর্তে লোড করা যাচ্ছে না।</div>';
+    }
+  };
+
+  if (typeof db === 'undefined') {
+    const firebaseLoadTimeout = window.setTimeout(() => {
+      if (typeof db === 'undefined' && feed.querySelector('.empty-note')) {
+        feed.innerHTML = '<div class="empty-note is-error">বার্তাগুলো এই মুহূর্তে লোড করা যাচ্ছে না।</div>';
+      }
+    }, 12000);
+    window.addEventListener('firebaseReady', () => {
+      window.clearTimeout(firebaseLoadTimeout);
+      subscribeToWishes();
+    }, { once: true });
+  } else {
+    subscribeToWishes();
   }
 }
+function initContactMessageForm() {
+  const form = document.getElementById('contactMessageForm');
+  if (!form) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const recipient = document.getElementById('contactEmail')?.textContent.trim();
+    const status = document.getElementById('contactFormStatus');
+    if (!recipient) {
+      if (status) status.textContent = 'The committee email is not available yet. Please use the other contact options.';
+      return;
+    }
+    const formData = new FormData(form);
+    const name = String(formData.get('name') || '').trim();
+    const replyEmail = String(formData.get('email') || '').trim();
+    const message = String(formData.get('message') || '').trim();
+    if (!name || !replyEmail || !message) return;
+    const subject = `Website message from ${name}`;
+    const body = `${message}\n\nReply to: ${replyEmail}`;
+    window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (status) status.textContent = 'Your email application will open with this message. It is not saved on this website.';
+  });
+}
+
+initContactMessageForm();
 initWishesWall();
