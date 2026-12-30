@@ -41,6 +41,8 @@ Only the Firebase Authentication account with the configured admin email in `fir
 (নিরাপত্তার জন্য admin.html-এ কোনো Sign-up/Register অপশন রাখা হয়নি —
 নতুন admin দরকার হলে এখান থেকেই Add user করবেন।)
 
+লগইন পেজে **Remember Me** নির্বাচন করলে এই ব্রাউজারে আপনার admin session মনে রাখা হবে; লগ-আউট করলে session মুছে যাবে। Google বা Microsoft দিয়ে লগইন ঐচ্ছিক: Firebase **Authentication → Sign-in method** থেকে সংশ্লিষ্ট provider চালু করুন। Microsoft-এর জন্য Microsoft OAuth app-এর Client ID/Secret ও Firebase-এর redirect URI-ও সেট করতে হবে। যে Google/Microsoft অ্যাকাউন্ট ব্যবহার করবেন, সেটির ইমেইলটি Firestore Rules-এ অনুমোদিত admin ইমেইলের সঙ্গে মিলতে হবে। Provider চালু না থাকলেও Email/Password লগইন চালু থাকবে।
+
 ---
 
 ## ধাপ ৪ — Web App রেজিস্টার করে Config কপি করা
@@ -74,6 +76,9 @@ Netlify / Firebase Hosting) সেভাবেই রাখতে পারে�
 
 **"ক্রম" (order)** ফিল্ড দিয়ে বোঝাবেন কোনটা আগে দেখাবে — ছোট সংখ্যা
 আগে দেখায় (০, ১, ২ ... এভাবে)।
+
+অনুদানের QR দেখাতে সাইট সেটিংসে নিজের আসল QR ছবির URL দিন। কোনো demo QR
+ছবি সাইটে bundled নেই।
 
 
 ## ছবি আপলোড কীভাবে করবেন?

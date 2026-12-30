@@ -242,9 +242,9 @@ const SCHEMAS = {
       { key: 'heroTitleSub', label: 'Hero দ্বিতীয় লাইন', type: 'text', default: 'ঘরে ঘরে' },
       { key: 'committeeName', label: 'কমিটির নাম', type: 'text', default: 'জননী সংসদ' },
       { key: 'foundingTagline', label: 'প্রতিষ্ঠার লেবেল (নেভিগেশনে ছোট করে দেখাবে)', type: 'text', default: 'প্রতিষ্ঠা ১৯৭৪' },
-      { key: 'heroImageUrl', label: 'Hero image URL', type: 'text', default: 'image/maa-durga.png' },
+      { key: 'heroImageUrl', label: 'Hero image URL', type: 'text', default: 'image/Puja Logo.png' },
       { key: 'heroImageFile', label: 'সরাসরি Hero ছবি upload (ঐচ্ছিক)', type: 'file', accept: 'image/*', targetKey: 'heroImageUrl' },
-      { key: 'donationQrUrl', label: 'অনুদানের আসল QR ছবির URL (image/QR.jpg হলো DEMO ছবি — সেটা দেবেন না; নিজের QR অন্য নামে আপলোড করে সেই নাম দিন, যেমন image/donation-qr.jpg)', type: 'text', default: '' },
+      { key: 'donationQrUrl', label: 'অনুদানের আসল QR ছবির URL (নিজের QR ছবি upload করে তার URL দিন)', type: 'text', default: '' },
       { key: 'donationQrFile', label: 'সরাসরি QR কোড ছবি upload (ঐচ্ছিক)', type: 'file', accept: 'image/*', targetKey: 'donationQrUrl' },
       { key: 'bkashNagad', label: 'বিকাশ / নগদ নম্বর (ফাঁকা থাকলে ওয়েবসাইটে এই লাইন দেখাবে না)', type: 'text', default: '', placeholder: '01XXXXXXXXX' },
       { key: 'bkashNagadNote', label: 'নম্বরের ধরন (ঐচ্ছিক, যেমন: Personal / Merchant / Agent)', type: 'text', default: '' },
@@ -347,7 +347,7 @@ const DEFAULT_SETTINGS = {
   heroTitleSub: 'ঘরে ঘরে',
   committeeName: 'জননী সংসদ',
   foundingTagline: 'প্রতিষ্ঠা ১৯৭৪',
-  heroImageUrl: 'image/maa-durga.png',
+  heroImageUrl: 'image/Puja Logo.png',
   donationQrUrl: '',
   bkashNagad: '',
   bkashNagadNote: '',
@@ -412,10 +412,108 @@ const pendingListRevealEffects = new Map();
 // ---------------- AUTH ----------------
 let dashboardLoginAuthorized = false;
 const ADMIN_EMAIL = 'rahulbasak498@gmail.com';
+const REMEMBER_ADMIN_KEY = 'janani-admin-remember';
+const rememberMeCheckbox = document.getElementById('rememberMe');
+let loginAttemptInProgress = false;
+let activeDashboardUid = null;
 
-const authPersistenceReady = auth
-  .setPersistence(firebase.auth.Auth.Persistence.NONE)
-  .then(() => auth.signOut());
+function readRememberAdminPreference() {
+  try {
+    return localStorage.getItem(REMEMBER_ADMIN_KEY) === 'true';
+  } catch (error) {
+    console.warn('Could not read admin remember-me preference:', error);
+    return false;
+  }
+}
+
+function saveRememberAdminPreference(remember) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_ADMIN_KEY, 'true');
+    else localStorage.removeItem(REMEMBER_ADMIN_KEY);
+  } catch (error) {
+    if (!remember) {
+      console.warn('Could not clear admin remember-me preference:', error);
+      return;
+    }
+    console.error('Could not save admin remember-me preference:', error);
+    const storageError = new Error('এই ব্রাউজারে Remember Me সংরক্ষণ করা যাচ্ছে না। ব্রাউজার স্টোরেজ চালু করে আবার চেষ্টা করুন।');
+    storageError.code = 'auth/remember-unavailable';
+    throw storageError;
+  }
+}
+
+function clearRememberAdminPreference() {
+  try {
+    localStorage.removeItem(REMEMBER_ADMIN_KEY);
+  } catch (error) {
+    console.error('Could not clear admin remember-me preference:', error);
+  }
+}
+
+function isAuthorizedAdmin(user) {
+  return Boolean(user && (user.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
+
+const rememberedAdminAtStartup = readRememberAdminPreference();
+rememberMeCheckbox.checked = rememberedAdminAtStartup;
+const authPersistenceReady = auth.setPersistence(
+  rememberedAdminAtStartup
+    ? firebase.auth.Auth.Persistence.LOCAL
+    : firebase.auth.Auth.Persistence.NONE
+);
+
+function showAdminDashboard(user) {
+  if (!user || activeDashboardUid === user.uid) return;
+  activeDashboardUid = user.uid;
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  loadAdminProfile(user);
+  Object.keys(SCHEMAS).forEach(attachListListener);
+  seedDefaultSettings();
+  seedDefaultAbout();
+  seedDefaultPageHeadings();
+}
+
+function setLoginAttemptState(isBusy, activeButton) {
+  loginAttemptInProgress = isBusy;
+  if (isBusy) document.getElementById('loginForm').dataset.submitting = 'true';
+  else delete document.getElementById('loginForm').dataset.submitting;
+
+  [document.getElementById('loginSubmit'), document.getElementById('googleLoginBtn'), document.getElementById('microsoftLoginBtn')]
+    .forEach(button => {
+      button.disabled = isBusy;
+      if (button === activeButton) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    });
+}
+
+function getLoginErrorMessage(error) {
+  const messages = {
+    'auth/admin-only': 'শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করা যাবে।',
+    'auth/remember-unavailable': error.message,
+    'auth/invalid-email': 'ইমেইল ঠিকানার ফরম্যাটটি সঠিক নয়।',
+    'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।',
+    'auth/wrong-password': 'পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।',
+    'auth/user-not-found': 'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
+    'auth/user-disabled': 'এই অ্যাকাউন্টটি বন্ধ আছে। Admin-এর সঙ্গে যোগাযোগ করুন।',
+    'auth/too-many-requests': 'অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+    'auth/network-request-failed': 'ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+    'auth/operation-not-allowed': 'Firebase Authentication-এ এই sign-in পদ্ধতিটি চালু নেই।',
+    'auth/weak-password': 'পাসওয়ার্ডটি খুব দুর্বল।',
+    'auth/popup-blocked': 'লগইন popup খুলতে পারেনি। ব্রাউজারে popup অনুমতি দিয়ে আবার চেষ্টা করুন।',
+    'auth/popup-closed-by-user': 'লগইন উইন্ডো বন্ধ করা হয়েছে। আবার চেষ্টা করুন।',
+    'auth/cancelled-popup-request': 'লগইন বাতিল করা হয়েছে।',
+    'auth/unauthorized-domain': 'এই ওয়েবসাইটের ডোমেইন Firebase Authentication-এ অনুমোদিত নয়।',
+    'auth/account-exists-with-different-credential': 'এই ইমেইলের জন্য আগে ব্যবহৃত sign-in পদ্ধতিটি ব্যবহার করুন।'
+  };
+  return messages[error.code] || error.message || 'লগইন করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+}
+
+function showLoginError(error) {
+  const errBox = document.getElementById('loginError');
+  errBox.textContent = getLoginErrorMessage(error);
+  errBox.style.display = 'block';
+}
 
 function updateAdminDisplayName(name) {
   const displayName = name || 'অ্যাডমিন';
@@ -488,7 +586,7 @@ function showForgotPasswordView(show) {
     document.getElementById('loginTitle'),
     document.getElementById('loginSubtitle'),
     document.getElementById('loginError'),
-    document.getElementById('loginForm')
+    document.getElementById('loginMethods')
   ];
   loginElements.forEach(element => { element.hidden = show; });
   document.getElementById('forgotPasswordView').hidden = !show;
@@ -499,6 +597,16 @@ function showForgotPasswordView(show) {
 
 document.getElementById('forgotPasswordBtn').addEventListener('click', () => showForgotPasswordView(true));
 document.getElementById('backToLoginBtn').addEventListener('click', () => showForgotPasswordView(false));
+document.getElementById('loginThemeToggle').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const lightTheme = document.getElementById('loginWrap').classList.toggle('is-light');
+  button.setAttribute('aria-pressed', String(lightTheme));
+  button.setAttribute('aria-label', lightTheme ? 'ডার্ক থিম চালু করুন' : 'হালকা থিম চালু করুন');
+  button.querySelector('span').textContent = lightTheme ? 'ডার্ক মোড' : 'লাইট মোড';
+  button.querySelector('svg path').setAttribute('d', lightTheme
+    ? 'M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z'
+    : 'M20.4 15.2A8.4 8.4 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z');
+});
 
 document.getElementById('resetPasswordForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -587,27 +695,28 @@ document.getElementById('adminPasswordForm').addEventListener('submit', async ev
 
 authPersistenceReady
   .then(() => auth.onAuthStateChanged(user => {
-    if (user && dashboardLoginAuthorized) {
-      document.getElementById('loginWrap').style.display = 'none';
-      document.getElementById('app').style.display = 'flex';
-      loadAdminProfile(user);
-      Object.keys(SCHEMAS).forEach(attachListListener);
-      seedDefaultSettings();
-      seedDefaultAbout();
-      seedDefaultPageHeadings();
+    if (user && isAuthorizedAdmin(user) &&
+      (dashboardLoginAuthorized || (rememberedAdminAtStartup && !loginAttemptInProgress))) {
+      dashboardLoginAuthorized = true;
+      showAdminDashboard(user);
     } else {
+      dashboardLoginAuthorized = false;
+      activeDashboardUid = null;
       document.getElementById('loginWrap').style.display = 'flex';
       document.getElementById('app').style.display = 'none';
       updateAdminDisplayName('অ্যাডমিন');
+      if (user && !loginAttemptInProgress) {
+        clearRememberAdminPreference();
+        auth.signOut().catch(error => console.error('Could not reject unauthorized admin session:', error));
+        showLoginError({ code: 'auth/admin-only' });
+      }
     }
   }))
   .catch(error => {
-    console.error('Could not start non-persistent admin authentication:', error);
+    console.error('Could not initialize admin authentication:', error);
     document.getElementById('loginWrap').style.display = 'flex';
     document.getElementById('app').style.display = 'none';
-    const errBox = document.getElementById('loginError');
-    errBox.textContent = 'Secure login could not start. Please try again.';
-    errBox.style.display = 'block';
+    showLoginError({ message: 'Secure login could not start. Please try again.' });
   });
 
 document.getElementById('loginForm').addEventListener('submit', event => {
@@ -626,56 +735,91 @@ document.getElementById('loginForm').addEventListener('submit', event => {
     errBox.style.display = 'block';
     return;
   }
-  if (email.toLowerCase() !== ADMIN_EMAIL) {
+  if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
     errBox.textContent = 'ইমেইল সঠিক নয়। আবার চেষ্টা করুন।';
     errBox.style.display = 'block';
     return;
   }
-  form.dataset.submitting = 'true';
-  submitBtn.disabled = true;
+
+  if (loginAttemptInProgress) return;
+  setLoginAttemptState(true, submitBtn);
   submitBtn.setAttribute('aria-busy', 'true');
   submitLabel.textContent = 'যাচাই করা হচ্ছে…';
 
-  // Only an explicit form submission can authorize the dashboard for this page view.
-  dashboardLoginAuthorized = true;
-  authPersistenceReady
-    .then(() => auth.signInWithEmailAndPassword(email, pass))
-    .then(async credential => {
-      if ((credential.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+  (async () => {
+    try {
+      const remember = rememberMeCheckbox.checked;
+      saveRememberAdminPreference(remember);
+      await authPersistenceReady;
+      await auth.setPersistence(remember
+        ? firebase.auth.Auth.Persistence.LOCAL
+        : firebase.auth.Auth.Persistence.NONE);
+      const credential = await auth.signInWithEmailAndPassword(email, pass);
+      if (!isAuthorizedAdmin(credential.user)) {
         dashboardLoginAuthorized = false;
         await auth.signOut();
-        const error = new Error('এই অ্যাকাউন্টের admin access নেই।');
+        const error = new Error('Only the configured admin account can access this dashboard.');
         error.code = 'auth/admin-only';
         throw error;
       }
-    })
-    .catch(err => {
+      dashboardLoginAuthorized = true;
+      showAdminDashboard(credential.user);
+    } catch (err) {
       dashboardLoginAuthorized = false;
       console.error('FIREBASE LOGIN ERROR:', err);
-      const loginMessages = {
-        'auth/admin-only': err.message,
-        'auth/invalid-email': 'ইমেইল ঠিকানার ফরম্যাটটি সঠিক নয়।',
-        'auth/invalid-credential': 'পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।',
-        'auth/wrong-password': 'পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।',
-        'auth/user-not-found': 'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
-        'auth/user-disabled': 'এই অ্যাকাউন্টটি বন্ধ আছে। Admin-এর সঙ্গে যোগাযোগ করুন।',
-        'auth/too-many-requests': 'অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
-        'auth/network-request-failed': 'ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
-        'auth/operation-not-allowed': 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন চালু নেই। Firebase Authentication সেটিংস দেখুন।',
-        'auth/weak-password': 'পাসওয়ার্ডটি খুব দুর্বল।'
-      };
-      errBox.textContent = loginMessages[err.code]
-        || 'লগইন করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-      errBox.style.display = 'block';
-      return auth.signOut();
-    })
-    .finally(() => {
-      delete form.dataset.submitting;
-      submitBtn.disabled = false;
+      showLoginError(err);
+    } finally {
+      setLoginAttemptState(false);
       submitBtn.removeAttribute('aria-busy');
       submitLabel.textContent = 'লগইন করুন';
-    });
+    }
+  })();
 });
+
+async function signInWithSocialProvider(providerName) {
+  if (loginAttemptInProgress) return;
+  const button = document.getElementById(providerName + 'LoginBtn');
+  document.getElementById('loginError').style.display = 'none';
+  setLoginAttemptState(true, button);
+
+  try {
+    const remember = rememberMeCheckbox.checked;
+    saveRememberAdminPreference(remember);
+    await authPersistenceReady;
+    await auth.setPersistence(remember
+      ? firebase.auth.Auth.Persistence.LOCAL
+      : firebase.auth.Auth.Persistence.NONE);
+
+    const provider = providerName === 'google'
+      ? new firebase.auth.GoogleAuthProvider()
+      : new firebase.auth.OAuthProvider('microsoft.com');
+    if (providerName === 'microsoft') provider.setCustomParameters({ prompt: 'select_account' });
+
+    const credential = await auth.signInWithPopup(provider);
+    if (!isAuthorizedAdmin(credential.user)) {
+      dashboardLoginAuthorized = false;
+      await auth.signOut();
+      clearRememberAdminPreference();
+      const error = new Error('Only the configured admin account can access this dashboard.');
+      error.code = 'auth/admin-only';
+      throw error;
+    }
+
+    dashboardLoginAuthorized = true;
+    showAdminDashboard(credential.user);
+  } catch (error) {
+    dashboardLoginAuthorized = false;
+    if (error.code === 'auth/admin-only') console.warn('Rejected social sign-in for a non-admin account.');
+    else console.error('Could not complete admin social sign-in:', error);
+    showLoginError(error);
+  } finally {
+    setLoginAttemptState(false);
+  }
+}
+
+document.getElementById('googleLoginBtn').addEventListener('click', () => signInWithSocialProvider('google'));
+document.getElementById('microsoftLoginBtn').addEventListener('click', () => signInWithSocialProvider('microsoft'));
+
 document.getElementById('passwordToggle').addEventListener('click', event => {
   const password = document.getElementById('loginPassword');
   const showPassword = password.type === 'password';
@@ -686,7 +830,8 @@ document.getElementById('passwordToggle').addEventListener('click', event => {
 document.getElementById('logoutBtn').addEventListener('click', () => {
   dashboardLoginAuthorized = false;
   closeProfileMenu();
-  auth.signOut();
+  clearRememberAdminPreference();
+  auth.signOut().catch(error => console.error('Could not sign out of admin dashboard:', error));
 });
 document.getElementById('add2027PanchangSchedule').addEventListener('click', async event => {
   const button = event.currentTarget;
@@ -1464,4 +1609,35 @@ function updateDashboardCount(type, count) {
     const element = document.getElementById('stat-' + key);
     if (element) element.textContent = value ?? 0;
   });
+
+  const analyticsTypes = ['notices', 'schedule', 'events', 'members', 'gallery'];
+  const analyticsCounts = analyticsTypes.map(key => ({
+    key,
+    count: countMap[key] || 0
+  }));
+  const maxCount = Math.max(0, ...analyticsCounts.map(item => item.count));
+  const totalCount = analyticsCounts.reduce((total, item) => total + item.count, 0);
+  const categoryLabels = {
+    notices: 'নোটিশ',
+    schedule: 'সময়সূচি',
+    events: 'অনুষ্ঠান',
+    members: 'সদস্য',
+    gallery: 'গ্যালারি'
+  };
+
+  analyticsCounts.forEach(({ key, count }) => {
+    const value = document.getElementById('analytics-value-' + key);
+    const row = document.querySelector(`.analytics-row[data-analytics-type="${key}"]`);
+    const bar = row?.querySelector('.analytics-bar-fill');
+    if (value) value.textContent = count.toLocaleString('bn-BD');
+    if (bar) bar.style.transform = `scaleX(${maxCount ? count / maxCount : 0})`;
+  });
+
+  const total = document.getElementById('analytics-total');
+  const topCategory = document.getElementById('analytics-top-category');
+  if (total) total.textContent = totalCount.toLocaleString('bn-BD');
+  if (topCategory) {
+    const top = analyticsCounts.find(item => item.count === maxCount && item.count > 0);
+    topCategory.textContent = top ? categoryLabels[top.key] : 'এখনও ডেটা নেই';
+  }
 }

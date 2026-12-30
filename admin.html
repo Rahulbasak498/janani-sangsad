@@ -10,47 +10,75 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=9">
 </head>
 <body>
 
 <!-- ===================== LOGIN ===================== -->
 <div class="login-wrap" id="loginWrap">
   <div class="login-story" aria-hidden="true">
-    <div class="login-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ<small>শারদীয় দুর্গোৎসব</small></span></div>
+    <div class="login-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ<small></small></span></div>
     <div class="login-story-copy">
+      <span class="login-eyebrow">JANANI SANGSAD · ADMIN</span>
       <h2>উৎসবের আয়োজন<br>এক জায়গায়</h2>
+      <p>নোটিশ, সময়সূচি, সদস্য ও উৎসবের সব আয়োজন পরিচালনা করুন একটি নিরাপদ ড্যাশবোর্ড থেকে।</p>
     </div>
     <img class="admin-deity login-deity" src="image/Puja%20Logo.png" alt="">
     <span class="login-story-foot">ঐতিহ্যের বন্ধনে একসাথে</span>
   </div>
   <div class="login-box">
-    <div class="login-mobile-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ</span></div>
+    <div class="login-card-top">
+      <div class="login-mobile-brand"><span class="login-brand-mark"><img src="image/Puja%20Logo.png" alt=""></span><span>জননী সংসদ</span></div>
+      <button class="login-theme-toggle" id="loginThemeToggle" type="button" aria-label="হালকা থিম চালু করুন" aria-pressed="false">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.4 15.2A8.4 8.4 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z"/></svg>
+        <span>লাইট মোড</span>
+      </button>
+    </div>
     <span class="login-form-kicker" id="loginKicker">স্বাগতম</span>
     <h1 id="loginTitle">অ্যাডমিন লগইন</h1>
     <p class="sub" id="loginSubtitle">আপনার অ্যাকাউন্টে প্রবেশ করতে তথ্য দিন</p>
 
     <div class="error-msg" id="loginError" role="alert" aria-live="assertive"></div>
 
-    <form id="loginForm" autocomplete="on">
-      <div class="field">
-        <label for="loginEmail">ইমেইল</label>
-        <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="username" required>
-      </div>
-      <div class="field">
-        <label for="loginPassword">পাসওয়ার্ড</label>
-        <div class="password-field">
-          <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password" required>
-          <button class="password-toggle" id="passwordToggle" type="button" aria-controls="loginPassword" aria-label="পাসওয়ার্ড দেখান">দেখুন</button>
+    <div id="loginMethods">
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="loginEmail">ইমেইল</label>
+          <input type="email" id="loginEmail" placeholder="আপনার admin ইমেইল" autocomplete="username" required>
         </div>
-      </div>
-      <button class="login-forgot-password" id="forgotPasswordBtn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+        <div class="field">
+          <label for="loginPassword">পাসওয়ার্ড</label>
+          <div class="password-field">
+            <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password" required>
+            <button class="password-toggle" id="passwordToggle" type="button" aria-controls="loginPassword" aria-label="পাসওয়ার্ড দেখান">দেখুন</button>
+          </div>
+        </div>
+        <div class="login-options">
+          <label class="remember-option" for="rememberMe">
+            <input type="checkbox" id="rememberMe">
+            <span>আমাকে মনে রাখুন</span>
+          </label>
+          <button class="login-forgot-password" id="forgotPasswordBtn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+        </div>
 
-      <button class="btn btn-primary login-submit" id="loginSubmit" type="submit">
-        <span class="login-submit-label">লগইন করুন</span>
-        <span class="login-spinner" aria-hidden="true"><img src="image/Puja%20Logo.png" alt=""></span>
-      </button>
-    </form>
+        <button class="btn btn-primary login-submit" id="loginSubmit" type="submit">
+          <span class="login-submit-label">লগইন করুন</span>
+          <span class="login-spinner" aria-hidden="true"><img src="image/Puja%20Logo.png" alt=""></span>
+        </button>
+      </form>
+      <div class="login-divider" aria-hidden="true"><span>অথবা</span></div>
+      <div class="social-login" role="group" aria-label="বিকল্প লগইন">
+        <button class="social-login-button" id="googleLoginBtn" type="button">
+          <svg class="social-logo google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M21.35 12.2c0-.72-.06-1.42-.18-2.1H12v3.97h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.26Z"/><path fill="#34A853" d="M12 21.6c2.64 0 4.85-.88 6.47-2.38l-3.15-2.45c-.88.59-2 .94-3.32.94-2.55 0-4.71-1.72-5.49-4.04H3.25v2.52A9.77 9.77 0 0 0 12 21.6Z"/><path fill="#FBBC05" d="M6.51 13.67a5.87 5.87 0 0 1 0-3.74V7.4H3.25a9.73 9.73 0 0 0 0 8.79l3.26-2.52Z"/><path fill="#EA4335" d="M12 5.9c1.44 0 2.73.5 3.74 1.48l2.8-2.8C16.85 3 14.64 2 12 2a9.77 9.77 0 0 0-8.75 5.4l3.26 2.53C7.29 7.62 9.45 5.9 12 5.9Z"/></svg>
+          <span>Google দিয়ে চালিয়ে যান</span>
+        </button>
+        <button class="social-login-button" id="microsoftLoginBtn" type="button">
+          <svg class="social-logo microsoft-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#f25022" d="M2 2h9.2v9.2H2z"/><path fill="#7fba00" d="M12.8 2H22v9.2h-9.2z"/><path fill="#00a4ef" d="M2 12.8h9.2V22H2z"/><path fill="#ffb900" d="M12.8 12.8H22V22h-9.2z"/></svg>
+          <span>Microsoft দিয়ে চালিয়ে যান</span>
+        </button>
+      </div>
+      <p class="login-provider-note">Google বা Microsoft দিয়ে লগইন করতে হলে Firebase Authentication-এ provider চালু থাকতে হবে।</p>
+    </div>
     <section id="forgotPasswordView" class="forgot-password-view" hidden aria-labelledby="forgotPasswordTitle">
       <span class="login-form-kicker">ACCOUNT RECOVERY</span>
       <h1 id="forgotPasswordTitle">পাসওয়ার্ড রিসেট</h1>
@@ -80,7 +108,8 @@
       <span class="sidebar-brand-copy">জননী সংসদ<small>অ্যাডমিন ড্যাশবোর্ড</small></span>
     </div>
 
-    <nav class="tabs">
+    <div class="sidebar-nav-label">ওয়ার্কস্পেস</div>
+    <nav class="tabs" aria-label="অ্যাডমিন মেনু">
       <button class="tab-btn active" data-tab="notices"><span class="tab-icon">📢</span>নোটিশ</button>
       <button class="tab-btn" data-tab="schedule"><span class="tab-icon">🗓️</span>সময়সূচি</button>
       <button class="tab-btn" data-tab="events"><span class="tab-icon">🎉</span>অনুষ্ঠান</button>
@@ -155,6 +184,55 @@
           <span class="stat-copy"><strong id="stat-gallery">—</strong><small>গ্যালারি ছবি</small></span>
         </button>
       </div>
+
+      <section class="dashboard-analytics" aria-labelledby="analyticsTitle">
+        <div class="analytics-card analytics-distribution">
+          <div class="analytics-card-heading">
+            <div>
+              <span class="analytics-eyebrow">LIVE CONTENT MIX</span>
+              <h2 id="analyticsTitle">কনটেন্ট অ্যানালিটিক্স</h2>
+            </div>
+            <span class="analytics-live"><i aria-hidden="true"></i> লাইভ</span>
+          </div>
+          <ul class="analytics-list" aria-label="কনটেন্টের বিভাগ অনুযায়ী সংখ্যা">
+            <li class="analytics-row" data-analytics-type="notices">
+              <span class="analytics-label"><i class="analytics-dot"></i>নোটিশ</span>
+              <span class="analytics-value" id="analytics-value-notices">০</span>
+              <span class="analytics-track" aria-hidden="true"><i class="analytics-bar-fill"></i></span>
+            </li>
+            <li class="analytics-row" data-analytics-type="schedule">
+              <span class="analytics-label"><i class="analytics-dot"></i>সময়সূচি</span>
+              <span class="analytics-value" id="analytics-value-schedule">০</span>
+              <span class="analytics-track" aria-hidden="true"><i class="analytics-bar-fill"></i></span>
+            </li>
+            <li class="analytics-row" data-analytics-type="events">
+              <span class="analytics-label"><i class="analytics-dot"></i>অনুষ্ঠান</span>
+              <span class="analytics-value" id="analytics-value-events">০</span>
+              <span class="analytics-track" aria-hidden="true"><i class="analytics-bar-fill"></i></span>
+            </li>
+            <li class="analytics-row" data-analytics-type="members">
+              <span class="analytics-label"><i class="analytics-dot"></i>সদস্য</span>
+              <span class="analytics-value" id="analytics-value-members">০</span>
+              <span class="analytics-track" aria-hidden="true"><i class="analytics-bar-fill"></i></span>
+            </li>
+            <li class="analytics-row" data-analytics-type="gallery">
+              <span class="analytics-label"><i class="analytics-dot"></i>গ্যালারি</span>
+              <span class="analytics-value" id="analytics-value-gallery">০</span>
+              <span class="analytics-track" aria-hidden="true"><i class="analytics-bar-fill"></i></span>
+            </li>
+          </ul>
+        </div>
+        <aside class="analytics-card analytics-insight" aria-labelledby="analyticsInsightTitle">
+          <span class="analytics-eyebrow">CONTENT SNAPSHOT</span>
+          <h2 id="analyticsInsightTitle">সাইটের কনটেন্ট</h2>
+          <strong class="analytics-total" id="analytics-total">০</strong>
+          <span class="analytics-total-label">টি আইটেম পরিচালিত হচ্ছে</span>
+          <div class="analytics-insight-divider"></div>
+          <span class="analytics-insight-label">সবচেয়ে সক্রিয় বিভাগ</span>
+          <strong class="analytics-top-category" id="analytics-top-category">এখনও ডেটা নেই</strong>
+          <a class="analytics-site-link" href="index.html" target="_blank" rel="noopener noreferrer">লাইভ ওয়েবসাইট দেখুন <span aria-hidden="true">↗</span></a>
+        </aside>
+      </section>
     </section>
 
     <!-- ---------- NOTICES ---------- -->
@@ -361,7 +439,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="admin.js?v=26"></script>
+<script src="admin.js?v=28"></script>
 
 </body>
 </html>

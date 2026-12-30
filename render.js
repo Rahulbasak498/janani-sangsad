@@ -165,10 +165,8 @@ function applySiteSettings(settings) {
 
   setText('cashNote', settings.cashNote);
 
-  // image/QR.jpg is the bundled DEMO placeholder — only show a QR when the
-  // admin has pointed the setting at their own real image.
   const qrUrl = String(settings.donationQrUrl || '').trim();
-  const qrOk = isSafeUrl(qrUrl) && !/(^|\/)QR\.jpg(\?.*)?$/i.test(qrUrl);
+  const qrOk = isSafeUrl(qrUrl);
   if (qrOk) setUrlAttr('donationQr', 'src', qrUrl);
   else document.getElementById('donationQr')?.removeAttribute('src');
   setHidden('qrBox', !qrOk);
